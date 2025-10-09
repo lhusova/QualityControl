@@ -28,7 +28,8 @@
         "className": "o2::quality_control_modules::ctp::CTPCountersTask",
         "moduleName": "QcCTP",
         "detectorName": "CTP",
-        "cycleDurationSeconds": "30",
+        "cycleDurationSeconds": "60",
+        "resetAfterCycles": "1",
         "dataSource": {
           "type": "dataSamplingPolicy",
           "name": "readout"

@@ -19,7 +19,7 @@
 
 #include "QualityControl/TaskInterface.h"
 #include "DataFormatsCTP/Configuration.h"
-#include "TH1.h"
+#include "Common/TH1Ratio.h"
 
 class TH1F;
 class TH1D;
@@ -58,10 +58,6 @@ class CTPCountersTask final : public TaskInterface
   void endOfActivity(const Activity& activity) override;
   void reset() override;
 
-  // setters
-  void SetIsFirstCycle(bool isFirstCycle = true) { mIsFirstCycle = isFirstCycle; }
-  void SetFirstTimeStamp(double firstTimeStamp = 0) { mFirstTimeStamp = firstTimeStamp; }
-  void SetPreviousTimeStamp(double previousTimeStamp = 0) { mPreviousTimeStamp = previousTimeStamp; }
   void SetRateHisto(TH1D* h, double ofs)
   {
     h->GetXaxis()->SetTimeDisplay(1);
@@ -70,35 +66,16 @@ class CTPCountersTask final : public TaskInterface
     h->GetXaxis()->SetNdivisions(808);
   };
 
-  // getters
-  bool IsFirstCycle() { return mIsFirstCycle; }
-  double GetFirstTimeStamp() { return mFirstTimeStamp; }
-  double GetPreviousTimeStamp() { return mPreviousTimeStamp; }
-
  private:
-  bool mIsFirstCycle = true;
+  const o2::ctp::CTPConfiguration* mCTPconfig = nullptr;
+  std::array<uint64_t, o2::ctp::CTPRunScalers::NCOUNTERS> mCounters;
+  std::vector<uint64_t> mInpcount;
+  uint64_t testInpCount;
+  bool mIsStartOfCycle = false;
   double mFirstTimeStamp = 0;
   double mPreviousTimeStamp = 0;
-  std::vector<double> mTime;
-  std::vector<double> mPreviousTrgInput;
-  std::vector<double> mPreviousTrgClass;
-  std::vector<int> mPreviousRunNumbers;
-  runCTP2QC mNewRun = { 0 };
-  std::vector<double> mTimes[48];
-  std::vector<double> mClassTimes[64];
-  std::vector<double> mInputRates[48];
-  std::vector<double> mClassRates[64];
-  TH1D* mInputCountsHist = nullptr;
-  TH1D* mDummyCountsHist = nullptr;
-  TH1D* mInputRateHist = nullptr;
-  TH1D* mClassCountsHist = nullptr;
-  TCanvas* mTCanvasInputs = nullptr;
-  std::array<TH1D*, 48> mHistInputRate = { nullptr };
-  TCanvas* mTCanvasClasses = nullptr;
-  std::array<TH1D*, 64> mHistClassRate = { nullptr };
-  TCanvas* mTCanvasTotalCountsClasses = nullptr;
-  std::array<TH1D*, 6> mHistClassTotalCounts = { nullptr };
-  std::array<TCanvas*, 16> mTCanvasClassRates = { nullptr };
+  double mCurrentTimeStamp = 0;
+  std::unique_ptr<common::TH1DRatio> mInputRateHist = nullptr;      // histogram with ctp inputs
 };
 
 class CTPQcRunManager : public CTPRunManager
